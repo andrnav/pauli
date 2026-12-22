@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Volume2, VolumeX } from "lucide-react";
 import { celebrationConfig } from "@/config/celebration.config";
@@ -28,12 +28,12 @@ export default function DiscoScreen() {
         emoji: cfg.emojis[Math.floor(Math.random() * cfg.emojis.length)],
         x: 8 + Math.random() * 78,
         y: 12 + Math.random() * 68,
-        size: 90 + Math.random() * 120,
+        size: 76 + Math.random() * 76,
         rot: -25 + Math.random() * 50,
       };
       setPops((l) => [...l.slice(-5), p]);
       setTimeout(() => setPops((l) => l.filter((x) => x.id !== id)), 1600);
-    }, cfg.bigEmojiIntervalMs);
+    }, Math.min(cfg.bigEmojiIntervalMs, 520));
 
     const burst = () => {
       confetti({ particleCount: 70, spread: 80, origin: { x: Math.random(), y: 0.2 + Math.random() * 0.3 }, colors: cfg.colors });
@@ -85,31 +85,26 @@ export default function DiscoScreen() {
         <p className="mt-3 font-display text-lg font-semibold text-pink-200 sm:text-2xl">{cfg.subtitle}</p>
       </div>
 
-      <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden="true">
-      <AnimatePresence>
+      {/* Native CSS layer: avoids iOS Safari's flaky emoji rendering inside animated transforms. */}
+      <div
+        className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
+        aria-hidden="true"
+      >
         {pops.map((p) => (
-          <motion.div
+          <span
             key={p.id}
-            className="pointer-events-none absolute select-none"
+            className="party-big-emoji"
             style={{
               left: `${p.x}%`,
               top: `${p.y}%`,
               fontSize: `${p.size}px`,
-              lineHeight: 1,
-              fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
-              WebkitTextFillColor: "initial",
-              textRendering: "geometricPrecision",
-              transform: "translate3d(0,0,0)",
+              animationDuration: "1.6s",
+              rotate: `${p.rot}deg`, 
             }}
-            initial={{ scale: 0, rotate: p.rot - 40, opacity: 0 }}
-            animate={{ scale: 1, rotate: p.rot, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 260, damping: 14 }}
           >
             {p.emoji}
-          </motion.div>
+          </span>
         ))}
-      </AnimatePresence>
       </div>
 
       <button onClick={toggleMute} aria-label="Mute" className="absolute right-4 top-4 z-30 rounded-full bg-white/15 p-3 text-white backdrop-blur hover:bg-white/25">

@@ -198,10 +198,28 @@ input[type="range"] {
 }
 
 
-/* iOS Safari: prefer the native color-emoji font for dynamically rendered party emojis. */
-.ios-emoji,
-[aria-hidden="true"] .select-none {
+/* Large party emojis use native CSS animation instead of Framer Motion transforms.
+   This is more reliable in iOS Safari, especially with Apple Color Emoji. */
+.party-big-emoji {
+  position: absolute;
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   font-variant-emoji: emoji;
   -webkit-text-fill-color: initial;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  transform-origin: center;
+  animation-name: party-emoji-pop;
+  animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+@keyframes party-emoji-pop {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.12); }
+  14% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.08); }
+  72% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 0, 0) scale(.82); }
 }
