@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, Bookmark, Camera, ChevronDown, Clapperboard, Grid3x3, Heart, House, LogOut, Menu, MessageCircle, Search, Sparkles, SquarePlus, Tag } from "lucide-react";
 import { instagramConfig as ig } from "@/config/instagram.config";
@@ -17,6 +17,7 @@ export default function InstagramProfile() {
   const { following, toggleFollow, liked, extraComments, memoriesOpen, memoriesDisabled, memoriesShown, setMemoriesOpen, markMemoriesShown, setStage, resetSession } = useAppStore();
   const [tab, setTab] = useState<Tab>("grid");
   const [openPost, setOpenPost] = useState<string | null>(null);
+  const postHistoryEntry = useRef(false);
   const [openStory, setOpenStory] = useState<number | null>(null);
   const [menu, setMenu] = useState(false);
   const [msg, setMsg] = useState(false);
@@ -27,6 +28,35 @@ export default function InstagramProfile() {
     const t = setTimeout(() => { setMemoriesOpen(true); markMemoriesShown(); }, 900);
     return () => clearTimeout(t);
   }, [memoriesShown, memoriesDisabled, setMemoriesOpen, markMemoriesShown]);
+
+  // Keep the post detail inside browser history so the native Back gesture
+  // closes the post first instead of leaving the Instagram screen.
+  useEffect(() => {
+    if (!openPost) return;
+
+    const previousState = window.history.state ?? {};
+    window.history.pushState({ ...previousState, __instagramPost: openPost }, "");
+    postHistoryEntry.current = true;
+
+    const handlePopState = () => {
+      if (postHistoryEntry.current) {
+        postHistoryEntry.current = false;
+        setOpenPost(null);
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [openPost]);
+
+  const closePost = () => {
+    if (postHistoryEntry.current && window.history.state?.__instagramPost) {
+      window.history.back();
+      return;
+    }
+    postHistoryEntry.current = false;
+    setOpenPost(null);
+  };
 
   const startRecap = () => { setMemoriesOpen(false); setStage("upload"); };
 
@@ -137,7 +167,7 @@ export default function InstagramProfile() {
         <AnimatePresence>{memoriesOpen && <MemoriesPopup onCreate={startRecap} />}</AnimatePresence>
       </div>
 
-      <AnimatePresence>{openPost && <PostModal postId={openPost} onClose={() => setOpenPost(null)} />}</AnimatePresence>
+      <AnimatePresence>{openPost && <PostModal postId={openPost} onClose={closePost} />}</AnimatePresence>
       <AnimatePresence>{openStory !== null && <StoryViewer startIndex={openStory} onClose={() => setOpenStory(null)} />}</AnimatePresence>
       <AnimatePresence>{msg && <MessageSheet onClose={() => setMsg(false)} />}</AnimatePresence>
     </div>

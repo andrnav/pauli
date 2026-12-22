@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, Heart, MessageCircle, Send, X } from "lucide-react";
+import { ArrowLeft, Bookmark, Heart, MessageCircle, Send, X } from "lucide-react";
 import { postsConfig } from "@/config/posts.config";
 import { instagramConfig as ig } from "@/config/instagram.config";
 import { useAppStore } from "@/store/useAppStore";
@@ -64,6 +64,14 @@ export default function PostModal({ postId, onClose }: { postId: string; onClose
         <div className="overflow-y-auto">
           <div className="relative select-none" onDoubleClick={dbl}>
             <img src={post.image} alt={post.caption} className="aspect-square w-full object-cover" />
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Grįžti į profilį"
+              className="absolute left-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white shadow-lg backdrop-blur-sm transition hover:bg-black/70 active:scale-95"
+            >
+              <ArrowLeft size={22} strokeWidth={2.5} />
+            </button>
             <AnimatePresence>
               {burst > 0 && (
                 <motion.div key={burst} className="pointer-events-none absolute inset-0 flex items-center justify-center" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: [0.3, 1.2, 1], opacity: [0, 1, 0] }} transition={{ duration: 0.8 }}>
