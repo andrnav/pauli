@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Poppins", "Plus Jakarta Sans", sans-serif;
+  --color-cream: #fff8ec;
+  --color-ig-pink: #ff2e93;
+  --color-ig-orange: #ff8a00;
+  --color-ig-violet: #7c3aed;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: #fff8ec;
+  color: #1d1626;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+.ig-gradient {
+  background: linear-gradient(45deg, #ffb347 0%, #ff5fa2 45%, #a855f7 100%);
+}
+.ig-text {
+  background: linear-gradient(45deg, #ff8a00, #ff2e93 55%, #7c3aed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.85rem;
+  padding: 0.7rem 1.2rem;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(45deg, #ff8a00, #ff2e93 60%, #a855f7);
+  box-shadow: 0 8px 22px -8px rgba(255, 46, 147, 0.55);
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px -8px rgba(255, 46, 147, 0.6);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+}
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.85rem;
+  padding: 0.65rem 1.1rem;
+  font-weight: 600;
+  background: white;
+  color: #3b2a4d;
+  border: 1px solid #eadfee;
+  transition: background 0.15s, transform 0.15s;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: #fff1f7;
+}
+.btn-ghost:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn-ghost:disabled {
+  opacity: 0.45;
+}
+
+.chip {
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid #eadfee;
+  background: white;
+  color: #4b3a5c;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.chip[data-active="true"] {
+  background: #1d1626;
+  color: white;
+  border-color: #1d1626;
+}
+
+.field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7a6a8a;
+}
+
+input[type="range"] {
+  accent-color: #ff2e93;
+  width: 100%;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.konvajs-content {
+  touch-action: none;
+}
+
+/* Disco */
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hue {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+@keyframes flicker {
+  0%,
+  19%,
+  22%,
+  62%,
+  64%,
+  100% {
+    opacity: 1;
+  }
+  20%,
+  21%,
+  63% {
+    opacity: 0.55;
+  }
+}
+.disco-beams {
+  animation: spin-slow 9s linear infinite, hue 6s linear infinite;
+}
+.neon-text {
+  color: #fff;
+  text-shadow: 0 0 8px #fff, 0 0 18px #ff2e93, 0 0 36px #ff2e93, 0 0 70px #a855f7;
+  animation: flicker 3s infinite;
+}
+.beat {
+  animation: beat 0.48s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 2.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disco-beams,
+  .beat,
+  .neon-text {
+    animation: none;
+  }
+}
