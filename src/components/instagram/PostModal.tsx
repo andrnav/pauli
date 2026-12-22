@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Bookmark, Heart, MessageCircle, Send, X } from "lucide-react";
+import { Bookmark, Heart, MessageCircle, Send, X } from "lucide-react";
 import { postsConfig } from "@/config/posts.config";
 import { instagramConfig as ig } from "@/config/instagram.config";
 import { useAppStore } from "@/store/useAppStore";
@@ -23,13 +23,56 @@ export default function PostModal({ postId, onClose }: { postId: string; onClose
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
   const [burst, setBurst] = useState(0);
+  const closeRef = useRef(onClose);
+  const historyEntryRef = useRef(false);
+  const closingRef = useRef(false);
+
+  useEffect(() => { closeRef.current = onClose; }, [onClose]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const previousOverflow = document.body.style.overflow;
+    const previousTouchAction = document.body.style.touchAction;
+    const previousScrollY = window.scrollY;
+
+    // Give the post its own history entry so Safari's Back gesture closes the post first.
+    const modalUrl = `${window.location.pathname}${window.location.search}#post-${encodeURIComponent(postId)}`;
+    window.history.pushState({ ...(window.history.state ?? {}), instagramPostModal: postId }, "", modalUrl);
+    historyEntryRef.current = true;
+
+    const closeFromHistory = () => {
+      closingRef.current = true;
+      historyEntryRef.current = false;
+      closeRef.current();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") requestClose();
+    };
+    const requestClose = () => {
+      if (closingRef.current) return;
+      closingRef.current = true;
+      if (historyEntryRef.current) {
+        historyEntryRef.current = false;
+        window.history.back();
+      } else {
+        closeRef.current();
+      }
+    };
+    const onPopState = () => closeFromHistory();
+
     window.addEventListener("keydown", onKey);
+    window.addEventListener("popstate", onPopState);
     document.body.style.overflow = "hidden";
-    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
-  }, [onClose]);
+    document.body.style.touchAction = "none";
+
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPopState);
+      document.body.style.overflow = previousOverflow;
+      document.body.style.touchAction = previousTouchAction;
+      // Restore the exact profile scroll position after the modal has gone.
+      requestAnimationFrame(() => window.scrollTo(0, previousScrollY));
+    };
+  }, [postId]);
 
   const isLiked = !!liked[postId];
   const likeCount = post.likes + (isLiked ? 1 : 0);
@@ -46,32 +89,43 @@ export default function PostModal({ postId, onClose }: { postId: string; onClose
   };
 
   return (
-    <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+    <motion.div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 sm:items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => {
+      if (historyEntryRef.current && !closingRef.current) {
+        closingRef.current = true;
+        historyEntryRef.current = false;
+        window.history.back();
+      } else {
+        onClose();
+      }
+    }}>
       <motion.div
         initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[94vh] w-full max-w-[470px] flex-col overflow-hidden rounded-t-3xl bg-white sm:rounded-3xl"
+        className="flex w-full max-w-[470px] flex-col overflow-hidden rounded-t-3xl bg-white sm:rounded-3xl"
+        style={{ maxHeight: "calc(100dvh - env(safe-area-inset-top))", height: "min(94dvh, 900px)" }}
       >
-        <div className="flex items-center gap-3 border-b border-neutral-100 px-4 py-3">
+        <div className="relative z-10 flex min-h-[56px] shrink-0 items-center gap-3 border-b border-neutral-100 bg-white px-4 py-3" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
           <span className="ig-gradient rounded-full p-[2px]"><span className="block rounded-full border-2 border-white"><Avatar user={ig.profile.username} size={32} /></span></span>
           <div className="flex-1 leading-tight">
             <div className="text-sm font-bold">{ig.profile.username}</div>
             <div className="text-xs text-neutral-500">{post.location}</div>
           </div>
-          <button onClick={onClose} aria-label="Close"><X size={22} /></button>
+          <button onClick={() => {
+            if (historyEntryRef.current && !closingRef.current) {
+              closingRef.current = true;
+              historyEntryRef.current = false;
+              window.history.back();
+            } else {
+              onClose();
+            }
+          }} aria-label="Close post" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-900 active:bg-neutral-200">
+            <X size={22} strokeWidth={2.5} />
+          </button>
         </div>
 
-        <div className="overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: "touch" }}>
           <div className="relative select-none" onDoubleClick={dbl}>
             <img src={post.image} alt={post.caption} className="aspect-square w-full object-cover" />
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Grįžti į profilį"
-              className="absolute left-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white shadow-lg backdrop-blur-sm transition hover:bg-black/70 active:scale-95"
-            >
-              <ArrowLeft size={22} strokeWidth={2.5} />
-            </button>
             <AnimatePresence>
               {burst > 0 && (
                 <motion.div key={burst} className="pointer-events-none absolute inset-0 flex items-center justify-center" initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: [0.3, 1.2, 1], opacity: [0, 1, 0] }} transition={{ duration: 0.8 }}>
@@ -109,7 +163,7 @@ export default function PostModal({ postId, onClose }: { postId: string; onClose
           </div>
         </div>
 
-        <form onSubmit={submit} className="flex items-center gap-3 border-t border-neutral-100 px-4 py-3">
+        <form onSubmit={submit} className="flex shrink-0 items-center gap-3 border-t border-neutral-100 bg-white px-4 py-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
           <Avatar user={ig.profile.username} size={28} />
           <input id="comment-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a comment..." className="flex-1 text-sm outline-none" />
           <button type="submit" disabled={!text.trim()} className="text-sm font-bold text-blue-500 disabled:opacity-40">Post</button>

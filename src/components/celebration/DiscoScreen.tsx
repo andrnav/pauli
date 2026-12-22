@@ -85,12 +85,22 @@ export default function DiscoScreen() {
         <p className="mt-3 font-display text-lg font-semibold text-pink-200 sm:text-2xl">{cfg.subtitle}</p>
       </div>
 
+      <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden="true">
       <AnimatePresence>
         {pops.map((p) => (
           <motion.div
             key={p.id}
-            className="pointer-events-none absolute z-20 select-none"
-            style={{ left: `${p.x}%`, top: `${p.y}%`, fontSize: p.size }}
+            className="pointer-events-none absolute select-none"
+            style={{
+              left: `${p.x}%`,
+              top: `${p.y}%`,
+              fontSize: `${p.size}px`,
+              lineHeight: 1,
+              fontFamily: '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif',
+              WebkitTextFillColor: "initial",
+              textRendering: "geometricPrecision",
+              transform: "translate3d(0,0,0)",
+            }}
             initial={{ scale: 0, rotate: p.rot - 40, opacity: 0 }}
             animate={{ scale: 1, rotate: p.rot, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
@@ -100,6 +110,7 @@ export default function DiscoScreen() {
           </motion.div>
         ))}
       </AnimatePresence>
+      </div>
 
       <button onClick={toggleMute} aria-label="Mute" className="absolute right-4 top-4 z-30 rounded-full bg-white/15 p-3 text-white backdrop-blur hover:bg-white/25">
         {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
